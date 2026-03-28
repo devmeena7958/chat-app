@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App - Modern</title>
+    <!-- Use Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- SockJS and StompJS for WebSocket support -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+    <!-- Dynamic Mesh Background -->
+    <div class="background-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="brand-icon">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h2>Oasis</h2>
+                </div>
+            </div>
+            
+            <div class="search-bar">
+                <div class="search-input-wrapper">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" placeholder="Search rooms...">
+                </div>
+            </div>
+
+            <div class="users-list">
+                <div class="section-title">Rooms</div>
+                <div class="user active">
+                    <div class="avatar-wrapper">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Global&backgroundColor=b6e3f4" alt="Global Room"/>
+                        <div class="status-indicator online"></div>
+                    </div>
+                    <div class="user-info">
+                        <h3>Global Room</h3>
+                        <p>Public Chat</p>
+                    </div>
+                </div>
+                <!-- Additional placeholder rooms could go here -->
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar-wrapper small">
+                        <img id="my-avatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Guest&backgroundColor=ffd5dc" alt="You"/>
+                    </div>
+                    <div class="user-info">
+                        <h3 id="display-name">Guest</h3>
+                        <p class="status-online">Available</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <header class="chat-header">
+                <div class="header-left">
+                    <div class="room-details">
+                        <h2>Global Room</h2>
+                        <span class="room-members"><span class="pulse"></span> Live Sync Active</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="connection-status-pill" id="conn-pill">
+                        <div class="status-dot"></div>
+                        <span id="conn-text">Disconnected</span>
+                    </div>
+                    <button class="btn btn-icon" id="settings-btn" title="Settings">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    </button>
+                </div>
+            </header>
+            
+            <div class="messages" id="message-container">
+                <!-- System intro message -->
+                <div class="message system intro-msg">
+                    <div class="system-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    </div>
+                    <div class="system-content">
+                        <h3>Welcome to Oasis Chat</h3>
+                        <p>Enter your name below and click connect to join the conversation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pre-connection form overlay (shows when disconnected) -->
+            <div class="connection-overlay" id="connect-overlay">
+                <div class="connect-card">
+                    <h3>Join the Room</h3>
+                    <p>Enter a username to start chatting</p>
+                    <div class="input-group">
+                        <input type="text" id="name-input" placeholder="Your Username" autocomplete="off">
+                    </div>
+                    <button id="connect-btn" class="btn btn-primary full-width">Join Chat</button>
+                    <div class="loader-spinner" id="connect-loader" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Chat input area (active when connected) -->
+            <div class="chat-input-area" id="chat-input-area">
+                <button class="action-btn" title="Add File">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+                <div class="input-container">
+                    <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off">
+                    <button class="emoji-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+                    </button>
+                </div>
+                <button id="send-btn" class="btn btn-send">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </div>
+            
+            <div class="disconnect-bar hidden" id="disconnect-bar">
+                <button id="disconnect-btn" class="btn btn-danger btn-sm">Leave Room</button>
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
